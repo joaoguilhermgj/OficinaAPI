@@ -1,63 +1,30 @@
 const tabela = document.getElementById("tabela-clientes");
 const mensagemErro = document.getElementById("mensagem-erro");
 
-if (!obterToken()) {
-    window.location.href = "index.html";
-}
-
-const usuario = JSON.parse(localStorage.getItem("usuario") ?? "{}");
-const ehAdmin = (usuario.perfis ?? []).includes("Admin");
-
-document.getElementById("nome-usuario").textContent = `Olá, ${usuario.nome ?? ""}`;
-
-document.getElementById("botao-sair").addEventListener("click", () => {
-    localStorage.removeItem("token");
-    localStorage.removeItem("usuario");
-    window.location.href = "index.html";
-});
-
-function formatarCpf(cpf) {
-    return cpf.replace(/(\d{3})(\d{3})(\d{3})(\d{2})/, "$1.$2.$3-$4");
-}
-
 async function carregarClientes() {
     try {
         const clientes = await chamarApi("/clientes");
 
         tabela.innerHTML = "";
 
+        if (clientes.length === 0) {
+            tabela.appendChild(criarLinhaVazia(5, "Nenhum cliente cadastrado."));
+            return;
+        }
+
         for (const cliente of clientes) {
             const linha = document.createElement("tr");
 
-            const valores = [cliente.nome, formatarCpf(cliente.cpf), cliente.telefone, cliente.email];
+            linha.appendChild(criarCelula(cliente.nome));
+            linha.appendChild(criarCelula(formatarCpf(cliente.cpf)));
+            linha.appendChild(criarCelula(cliente.telefone || "—"));
+            linha.appendChild(criarCelula(cliente.email || "—"));
+            linha.appendChild(criarCelulaAcoes(
+                criarLinkAcao("Ver", `cliente-detalhe.html?id=${cliente.id}`),
+                criarLinkAcao("Editar", `cliente-form.html?id=${cliente.id}`),
+                criarBotaoRemover(() => removerCliente(cliente))
+            ));
 
-            for (const valor of valores) {
-                const celula = document.createElement("td");
-                celula.textContent = valor;
-                linha.appendChild(celula);
-            }
-
-            const celulaAcoes = document.createElement("td");
-
-            const linkVer = document.createElement("a");
-            linkVer.href = `cliente-detalhe.html?id=${cliente.id}`;
-            linkVer.textContent = "Ver";
-            celulaAcoes.appendChild(linkVer);
-
-            const linkEditar = document.createElement("a");
-            linkEditar.href = `cliente-form.html?id=${cliente.id}`;
-            linkEditar.textContent = "Editar";
-            celulaAcoes.appendChild(linkEditar);
-
-            if (ehAdmin) {
-                const botaoRemover = document.createElement("button");
-                botaoRemover.type = "button";
-                botaoRemover.textContent = "Remover";
-                botaoRemover.addEventListener("click", () => removerCliente(cliente));
-                celulaAcoes.appendChild(botaoRemover);
-            }
-
-            linha.appendChild(celulaAcoes);
             tabela.appendChild(linha);
         }
     } catch (erro) {

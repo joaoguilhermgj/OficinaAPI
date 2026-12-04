@@ -1,17 +1,9 @@
-if (!obterToken()) {
-    window.location.href = "index.html";
-}
-
 const formulario = document.getElementById("form-cliente");
 const mensagemErro = document.getElementById("mensagem-erro");
 
 const parametros = new URLSearchParams(window.location.search);
 const idCliente = parametros.get("id");
 const ehEdicao = idCliente !== null;
-
-function formatarCpf(cpf) {
-    return cpf.replace(/(\d{3})(\d{3})(\d{3})(\d{2})/, "$1.$2.$3-$4");
-}
 
 async function carregarCliente() {
     const cliente = await chamarApi(`/clientes/${encodeURIComponent(idCliente)}`);

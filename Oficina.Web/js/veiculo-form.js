@@ -1,7 +1,3 @@
-if (!obterToken()) {
-    window.location.href = "index.html";
-}
-
 const formulario = document.getElementById("form-veiculo");
 const selectCliente = document.getElementById("cliente");
 const mensagemErro = document.getElementById("mensagem-erro");
