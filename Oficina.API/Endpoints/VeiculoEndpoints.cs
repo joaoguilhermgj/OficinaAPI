@@ -1,5 +1,6 @@
 ﻿using Oficina.Application.DTOs;
 using Oficina.Application.Service;
+using Oficina.Infrastructure.Identity;
 
 namespace Oficina.API.Endpoints
 {
@@ -8,7 +9,8 @@ namespace Oficina.API.Endpoints
         public static void MapVeiculoEndpoints(this WebApplication app)
         {
             var grupo = app.MapGroup("/api/veiculos")
-                .WithTags("Veículos");
+                .WithTags("Veículos")
+                .RequireAuthorization();
 
             grupo.MapGet("/", async (VeiculoService service) =>
                 Results.Ok(await service.ObterTodosVeiculosAsync()));
@@ -36,7 +38,8 @@ namespace Oficina.API.Endpoints
             {
                 var removido = await service.RemoverAsync(id);
                 return removido ? Results.NoContent() : Results.NotFound();
-            });
+            })
+            .RequireAuthorization(politica => politica.RequireRole(Perfis.Admin));
 
         }
     }

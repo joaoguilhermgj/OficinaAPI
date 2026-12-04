@@ -113,4 +113,6 @@ app.UseAuthorization();
 
 app.MapVeiculoEndpoints();
 
+app.MapAuthEndpoints();
+
 app.Run();
