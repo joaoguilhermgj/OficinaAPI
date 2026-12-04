@@ -2,20 +2,18 @@
 using Oficina.Application.Interfaces;
 using Oficina.Domain.Entities;
 using Oficina.Domain.Enums;
-using System;
-using System.Collections.Generic;
-using System.ComponentModel;
-using System.Text;
 
 namespace Oficina.Application.Service
 {
     public class VeiculoService
     {
         private readonly IVeiculoRepository _repository;
+        private readonly IClienteRepository _clienteRepository;
 
-        public VeiculoService(IVeiculoRepository repository)
+        public VeiculoService(IVeiculoRepository repository, IClienteRepository clienteRepository)
         {
             _repository = repository;
+            _clienteRepository = clienteRepository;
         }
 
         public async Task<IEnumerable<VeiculoDto>> ObterTodosVeiculosAsync()
@@ -37,7 +35,9 @@ namespace Oficina.Application.Service
 
             if (await _repository.PlacaExisteAsync(placa))
                 throw new ArgumentException("Já existe um veículo cadastrado com essa placa.");
-            
+            if (!await _clienteRepository.ExisteAsync(dto.ClienteId))
+                throw new ArgumentException("Cliente não encontrado.");
+
             var veiculo = new Veiculo
             {
                 Placa = placa,
@@ -48,6 +48,7 @@ namespace Oficina.Application.Service
                 Quilometragem = dto.Quilometragem,
                 Tipo = dto.Tipo,
                 Status = StatusManutencao.Disponivel,
+                ClienteId = dto.ClienteId,
             };
 
             await _repository.AdicionarAsync(veiculo);
@@ -66,6 +67,9 @@ namespace Oficina.Application.Service
             if (await _repository.PlacaExisteAsync(placa, id))
                 throw new ArgumentException("Já existe um veículo cadastrado com essa placa.");
 
+            if (!await _clienteRepository.ExisteAsync(dto.ClienteId))
+                throw new ArgumentException("Cliente não encontrado.");
+
             if (dto.Quilometragem < atualizado.Quilometragem)
                 throw new ArgumentException("A quilometragem não pode ser menor que a atual.");
             
@@ -80,6 +84,7 @@ namespace Oficina.Application.Service
             atualizado.Quilometragem = dto.Quilometragem;
             atualizado.Tipo = dto.Tipo;
             atualizado.Status = dto.Status;
+            atualizado.ClienteId = dto.ClienteId;
 
             _repository.Atualizar(atualizado);
             return await _repository.SalvarAlteracoesAsync();
@@ -116,6 +121,6 @@ namespace Oficina.Application.Service
 
         }
         private static VeiculoDto MapToDto(Veiculo v) =>
-            new(v.Id, v.Placa, v.Marca, v.Modelo, v.Ano, v.Cor, v.Quilometragem, v.Tipo, v.Status, v.DataCadastro);
+        new(v.Id, v.Placa, v.Marca, v.Modelo, v.Ano, v.Cor, v.Quilometragem, v.Tipo, v.Status, v.DataCadastro, v.ClienteId);
     }
 }

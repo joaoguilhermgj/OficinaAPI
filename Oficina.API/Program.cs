@@ -47,7 +47,9 @@ builder.Services.AddDbContext<OficinaDbContext>(options =>
 });
 
 builder.Services.AddScoped<IVeiculoRepository, VeiculoRepository>();
+builder.Services.AddScoped<IClienteRepository, ClienteRepository>();
 builder.Services.AddScoped<VeiculoService>();
+builder.Services.AddScoped<ClienteService>();
 
 builder.Services.AddIdentity<ApplicationUser, IdentityRole>(options =>
 {
@@ -114,5 +116,7 @@ app.UseAuthorization();
 app.MapVeiculoEndpoints();
 
 app.MapAuthEndpoints();
+
+app.MapClienteEndpoints();
 
 app.Run();

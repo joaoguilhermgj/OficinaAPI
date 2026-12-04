@@ -10,12 +10,14 @@ namespace Oficina.Tests.Services
     public class VeiculoServiceTests
     {
         private readonly Mock<IVeiculoRepository> _repositoryMock;
+        private readonly Mock<IClienteRepository> _clienteRepositoryMock;
         private readonly VeiculoService _service;
 
         public VeiculoServiceTests()
         {
             _repositoryMock = new Mock<IVeiculoRepository>();
-            _service = new VeiculoService(_repositoryMock.Object);
+            _clienteRepositoryMock = new Mock<IClienteRepository>();
+            _service = new VeiculoService(_repositoryMock.Object, _clienteRepositoryMock.Object);
 
             _repositoryMock
                 .Setup(r => r.PlacaExisteAsync(It.IsAny<string>(), It.IsAny<int?>()))
@@ -24,12 +26,16 @@ namespace Oficina.Tests.Services
             _repositoryMock
                 .Setup(r => r.SalvarAlteracoesAsync())
                 .ReturnsAsync(true);
+            _clienteRepositoryMock
+                .Setup(r => r.ExisteAsync(It.IsAny<int>()))
+                .ReturnsAsync(true);
         }
 
         private static CriarVeiculoDto CriarDtoValido() =>
-            new("ABC1D23", "Fiat", "Uno", 2015, "Prata", 85000, TipoVeiculo.Carro);
+            new("ABC1D23", "Fiat", "Uno", 2015, "Prata", 85000, TipoVeiculo.Carro, 1);
+
         private static AtualizarVeiculoDto AtualizarDtoValido() =>
-            new("ABC1D23", "Fiat", "Uno", 2015, "Prata", 90000, TipoVeiculo.Carro, StatusManutencao.EmManutencao);
+            new("ABC1D23", "Fiat", "Uno", 2015, "Prata", 90000, TipoVeiculo.Carro, StatusManutencao.EmManutencao, 1);
 
         private static Veiculo VeiculoNoBanco() => new()
         {
@@ -41,7 +47,8 @@ namespace Oficina.Tests.Services
             Cor = "Prata",
             Quilometragem = 85000,
             Tipo = TipoVeiculo.Carro,
-            Status = StatusManutencao.Disponivel
+            Status = StatusManutencao.Disponivel,
+            ClienteId = 1
         };
 
         [Fact]
@@ -284,6 +291,33 @@ namespace Oficina.Tests.Services
             var resultado = await _service.ObterTodosVeiculosAsync();
 
             Assert.Equal(2, resultado.Count());
+        }
+
+        [Fact]
+        public async Task CriarAsync_ComClienteInexistente_DeveLancarExcecao()
+        {
+            _clienteRepositoryMock
+                .Setup(r => r.ExisteAsync(99))
+                .ReturnsAsync(false);
+
+            var dto = CriarDtoValido() with { ClienteId = 99 };
+
+            await Assert.ThrowsAsync<ArgumentException>(() => _service.CriarAsync(dto));
+            _repositoryMock.Verify(r => r.AdicionarAsync(It.IsAny<Veiculo>()), Times.Never);
+        }
+
+        [Fact]
+        public async Task AtualizarAsync_ComClienteInexistente_DeveLancarExcecao()
+        {
+            _repositoryMock.Setup(r => r.ObterPorIdAsync(1)).ReturnsAsync(VeiculoNoBanco());
+            _clienteRepositoryMock
+                .Setup(r => r.ExisteAsync(99))
+                .ReturnsAsync(false);
+
+            var dto = AtualizarDtoValido() with { ClienteId = 99 };
+
+            await Assert.ThrowsAsync<ArgumentException>(() => _service.AtualizarAsync(1, dto));
+            _repositoryMock.Verify(r => r.Atualizar(It.IsAny<Veiculo>()), Times.Never);
         }
     }
 }

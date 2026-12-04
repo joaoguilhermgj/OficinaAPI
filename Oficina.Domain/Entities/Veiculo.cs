@@ -14,5 +14,9 @@ namespace Oficina.Domain.Entities
         public TipoVeiculo Tipo { get; set; }
         public StatusManutencao Status { get; set; }
         public DateTime DataCadastro { get; set; } = DateTime.UtcNow;
+
+
+        public int ClienteId { get; set; }                   
+        public Cliente Cliente { get; set; } = null!;       
     }
 }
