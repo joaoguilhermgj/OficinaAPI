@@ -6,6 +6,8 @@ if (!obterToken()) {
 }
 
 const usuario = JSON.parse(localStorage.getItem("usuario") ?? "{}");
+const ehAdmin = (usuario.perfis ?? []).includes("Admin");                    
+
 document.getElementById("nome-usuario").textContent = `Olá, ${usuario.nome ?? ""}`;
 
 document.getElementById("botao-sair").addEventListener("click", () => {
@@ -31,8 +33,42 @@ async function carregarVeiculos() {
                 linha.appendChild(celula);
             }
 
+            const celulaAcoes = document.createElement("td");
+
+            const linkEditar = document.createElement("a");
+            linkEditar.href = `veiculo-form.html?id=${veiculo.id}`;
+            linkEditar.textContent = "Editar";
+            celulaAcoes.appendChild(linkEditar);
+
+            if (ehAdmin) {
+                const botaoRemover = document.createElement("button");
+                botaoRemover.type = "button";
+                botaoRemover.textContent = "Remover";
+                botaoRemover.addEventListener("click", () => removerVeiculo(veiculo));
+                celulaAcoes.appendChild(botaoRemover);
+            }
+
+            linha.appendChild(celulaAcoes);
+
+
             tabela.appendChild(linha);
         }
+    } catch (erro) {
+        mensagemErro.textContent = erro.message;
+    }
+}
+
+
+async function removerVeiculo(veiculo) {
+    if (!confirm(`Remover o veículo ${veiculo.placa}? Essa ação não pode ser desfeita.`)) {
+        return;
+    }
+
+    mensagemErro.textContent = "";
+
+    try {
+        await chamarApi(`/veiculos/${veiculo.id}`, { method: "DELETE" });
+        await carregarVeiculos();
     } catch (erro) {
         mensagemErro.textContent = erro.message;
     }

@@ -7,7 +7,7 @@
 </head>
 <body>
     <main>
-        <h1>Novo veículo</h1>
+        <h1 id="titulo">Novo veículo</h1>
 
         <form id="form-veiculo">
             <label for="cliente">Cliente</label>
@@ -38,6 +38,14 @@
                 <option value="Carro">Carro</option>
                 <option value="Moto">Moto</option>
             </select>
+
+            <div id="campo-status" hidden>
+        <label for="status">Status</label>
+        <select id="status">
+            <option value="Disponivel">Disponível</option>
+            <option value="EmManutencao">Em manutenção</option>
+        </select>
+    </div>
 
             <button type="submit">Salvar</button>
             <a href="veiculos.html">Cancelar</a>
