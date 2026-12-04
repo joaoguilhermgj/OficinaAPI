@@ -122,8 +122,3 @@ O front usa a API em `https://localhost:7277` (definido em `Oficina.Web/js/api.j
 dotnet test
 ```
 
-## Próximos passos
-
-- [ ] Ordens de serviço, peças e serviços
-- [ ] Docker
-- [ ] Deploy
