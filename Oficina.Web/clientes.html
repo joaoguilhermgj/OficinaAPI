@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Oficina - Clientes</title>
+</head>
+<body>
+    <header>
+        <span id="nome-usuario"></span>
+        <button type="button" id="botao-sair">Sair</button>
+    </header>
+
+    <main>
+        <h1>Clientes</h1>
+        <a href="cliente-form.html">Novo cliente</a>
+
+        <p id="mensagem-erro"></p>
+
+        <table>
+            <thead>
+                <tr>
+                    <th>Nome</th>
+                    <th>CPF</th>
+                    <th>Telefone</th>
+                    <th>Email</th>
+                    <th>Ações</th>
+                </tr>
+            </thead>
+            <tbody id="tabela-clientes"></tbody>
+        </table>
+    </main>
+
+    <script src="js/api.js"></script>
+    <script src="js/clientes.js"></script>
+</body>
+</html>
