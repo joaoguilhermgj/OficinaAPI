@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Oficina - Veículos</title>
+</head>
+<body>
+    <header>
+        <span id="nome-usuario"></span>
+        <button type="button" id="botao-sair">Sair</button>
+    </header>
+
+    <main>
+        <h1>Veículos</h1>
+
+        <p id="mensagem-erro"></p>
+
+        <table>
+            <thead>
+                <tr>
+                    <th>Placa</th>
+                    <th>Marca</th>
+                    <th>Modelo</th>
+                    <th>Ano</th>
+                    <th>Tipo</th>
+                    <th>Status</th>
+                </tr>
+            </thead>
+            <tbody id="tabela-veiculos"></tbody>
+        </table>
+    </main>
+
+    <script src="js/api.js"></script>
+    <script src="js/veiculos.js"></script>
+</body>
+</html>
