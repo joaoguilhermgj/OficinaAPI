@@ -1,70 +1,129 @@
 # OficinaAPI
 
-API de gestão de oficina mecânica desenvolvida em .NET, construída como projeto de portfólio.
+Sistema de gestão de oficina mecânica, com API em .NET e um painel web simples. Projeto de portfólio.
 
-Em desenvolvimento. O módulo de veículos está pronto, e os próximos módulos estão listados abaixo.
+Funcionários fazem login e cadastram **clientes** e seus **veículos**. Ações sensíveis, como remover registros e criar usuários, são restritas ao perfil **Admin**.
 
 ## Tecnologias
 
-- .NET 10 / ASP.NET Core (Minimal API)
-- Entity Framework Core
-- SQL Server
-- Swagger
+- **Back-end:** .NET 10, ASP.NET Core (Minimal API), Entity Framework Core, SQL Server
+- **Autenticação:** ASP.NET Core Identity + JWT, com perfis de acesso
+- **Testes:** xUnit + Moq
+- **Front-end:** HTML, CSS e JavaScript puro (sem framework)
+- **Documentação da API:** Swagger
 
 ## Arquitetura
 
-O projeto é dividido em camadas:
+O back-end é dividido em camadas:
 
 | Projeto | Responsabilidade |
 |---|---|
 | **Oficina.Domain** | Entidades e enums. Não depende de nenhuma outra camada. |
 | **Oficina.Application** | DTOs, interfaces e regras de negócio (services) |
-| **Oficina.Infrastructure** | Acesso a dados com EF Core e implementação dos repositórios |
-| **Oficina.API** | Endpoints e configuração da aplicação |
+| **Oficina.Infrastructure** | EF Core, repositórios, Identity e geração do token JWT |
+| **Oficina.API** | Endpoints, middleware de erros e configuração |
+| **Oficina.Tests** | Testes unitários dos services |
+| **Oficina.Web** | Painel web que consome a API |
 
-## Regras de negócio implementadas
+## Funcionalidades
 
+**Autenticação e permissões**
+- Login com email e senha, que devolve um token JWT
+- Dois perfis: `Admin` e `Funcionario`
+- Bloqueio da conta por 15 minutos após 5 tentativas de login erradas
+- O primeiro Admin é criado automaticamente na inicialização, a partir do User Secrets
+
+**Clientes**
+- CPF validado pelos dígitos verificadores e salvo só com números
+- Não permite dois clientes com o mesmo CPF
+- Telefone e email opcionais
+- Não permite remover um cliente que ainda tem veículos
+
+**Veículos**
+- Todo veículo pertence a um cliente (1 cliente → N veículos)
 - A placa é normalizada antes de salvar (`abc-1d23`, `ABC 1D23` e `ABC1D23` são a mesma placa)
-- Não é permitido cadastrar duas vezes a mesma placa
+- Não permite duas vezes a mesma placa
 - A quilometragem não pode diminuir na atualização
-- Todo veículo novo é cadastrado com o status `Disponivel`
-- O usuário não define campos controlados pelo sistema, como status inicial e data de cadastro
+- Todo veículo novo começa com o status `Disponivel`
 - Validação de ano, quilometragem, tipo e status
+
+**Tratamento de erros**
+- Um middleware global devolve os erros no formato `ProblemDetails`: `400` para erros de validação e `500` genérico para falhas inesperadas, sem expor detalhes internos
 
 ## Endpoints
 
-| Método | Rota | Descrição |
-|---|---|---|
-| GET | `/api/veiculos` | Lista todos os veículos |
-| GET | `/api/veiculos/{id}` | Busca um veículo por Id |
-| POST | `/api/veiculos` | Cadastra um veículo |
-| PUT | `/api/veiculos/{id}` | Atualiza um veículo |
-| DELETE | `/api/veiculos/{id}` | Remove um veículo |
+Todas as rotas, exceto o login, exigem o header `Authorization: Bearer {token}`.
+
+| Método | Rota | Descrição | Acesso |
+|---|---|---|---|
+| POST | `/api/auth/login` | Faz login e devolve o token | Público |
+| POST | `/api/auth/usuarios` | Cria um usuário | Admin |
+| GET | `/api/clientes` | Lista os clientes | Logado |
+| GET | `/api/clientes/{id}` | Busca um cliente com seus veículos | Logado |
+| POST | `/api/clientes` | Cadastra um cliente | Logado |
+| PUT | `/api/clientes/{id}` | Atualiza um cliente | Logado |
+| DELETE | `/api/clientes/{id}` | Remove um cliente | Admin |
+| GET | `/api/veiculos` | Lista os veículos | Logado |
+| GET | `/api/veiculos/{id}` | Busca um veículo | Logado |
+| POST | `/api/veiculos` | Cadastra um veículo | Logado |
+| PUT | `/api/veiculos/{id}` | Atualiza um veículo | Logado |
+| DELETE | `/api/veiculos/{id}` | Remove um veículo | Admin |
 
 ## Como rodar
 
-1. Clone o repositório
-2. Ajuste a connection string em `Oficina.API/appsettings.json`, se necessário
-3. Crie o banco:
+### Pré-requisitos
 
-   ```bash
-   dotnet ef database update --project Oficina.Infrastructure --startup-project Oficina.API
-   ```
+- [.NET 10 SDK](https://dotnet.microsoft.com/download)
+- SQL Server (o projeto usa `localhost\SQLEXPRESS` por padrão)
+- Ferramenta do EF Core: `dotnet tool install --global dotnet-ef`
+- Para o front-end: VS Code com a extensão **Live Server**
 
-4. Rode a API:
+### 1. Configurar os segredos
 
-   ```bash
-   dotnet run --project Oficina.API
-   ```
+A chave do JWT e o Admin inicial **não ficam no repositório**. Configure-os com o User Secrets, a partir da pasta da solução:
 
-5. Acesse o Swagger em `https://localhost:{porta}/swagger`
+```bash
+dotnet user-secrets set "JwtSettings:ChaveSecreta" "uma-chave-aleatoria-com-pelo-menos-32-caracteres" --project Oficina.API
+dotnet user-secrets set "AdminInicial:Nome" "Administrador" --project Oficina.API
+dotnet user-secrets set "AdminInicial:Email" "admin@exemplo.com" --project Oficina.API
+dotnet user-secrets set "AdminInicial:Senha" "UmaSenhaForte@123" --project Oficina.API
+```
+
+- A chave precisa ter **pelo menos 32 caracteres**, porque o token é assinado com HMAC-SHA256.
+- A senha precisa ter 8 caracteres ou mais, com letra maiúscula, letra minúscula, número e símbolo.
+
+### 2. Criar o banco
+
+Se o seu SQL Server for diferente, ajuste a connection string em `Oficina.API/appsettings.json`. Depois:
+
+```bash
+dotnet ef database update --project Oficina.Infrastructure --startup-project Oficina.API
+```
+
+### 3. Rodar a API
+
+```bash
+dotnet run --project Oficina.API --launch-profile https
+```
+
+O Swagger fica em `https://localhost:7277/swagger`. Para testar rotas protegidas, faça login em `/api/auth/login`, clique em **Authorize** e cole o token.
+
+### 4. Rodar o front-end
+
+1. Abra a pasta `Oficina.Web` no VS Code.
+2. Clique com o botão direito em `index.html` e escolha **Open with Live Server**.
+3. Entre com o email e a senha do Admin configurados no passo 1.
+
+O front usa a API em `https://localhost:7277` (definido em `Oficina.Web/js/api.js`). O CORS da API libera as origens `http://localhost:5500` e `http://127.0.0.1:5500`.
+
+### 5. Rodar os testes
+
+```bash
+dotnet test
+```
 
 ## Próximos passos
 
-- [ ] Autenticação com JWT e perfis de acesso (Admin e Funcionário)
-- [ ] Cadastro de clientes (1 cliente → N veículos)
 - [ ] Ordens de serviço, peças e serviços
-- [ ] Tratamento global de erros
-- [ ] Testes unitários
 - [ ] Docker
-- [ ] Front-end
+- [ ] Deploy
