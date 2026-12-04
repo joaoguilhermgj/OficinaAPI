@@ -4,6 +4,22 @@ Sistema de gestão de oficina mecânica, com API em .NET e um painel web simples
 
 Funcionários fazem login e cadastram **clientes** e seus **veículos**. Ações sensíveis, como remover registros e criar usuários, são restritas ao perfil **Admin**.
 
+## Telas
+
+**Login**
+
+![Tela de login](docs/login.png)
+
+**Veículos**: lista com status de cada veículo e ações de editar e remover
+
+![Lista de veículos](docs/veiculos.png)
+
+**Clientes**: lista com CPF formatado e acesso à ficha de cada cliente
+
+![Lista de clientes](docs/clientes.png)
+
+> Os dados das telas são fictícios.
+
 ## Tecnologias
 
 - **Back-end:** .NET 10, ASP.NET Core (Minimal API), Entity Framework Core, SQL Server
